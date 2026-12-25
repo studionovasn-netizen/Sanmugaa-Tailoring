@@ -72,9 +72,9 @@ const PRODUCTS = [
     featured: true,
     available: true,
     imgs: [
-      'images/sanmugaa-dress-front.png',
-      'images/sanmugaa-dress-side.png',
-      'images/sanmugaa-dress-back.png'
+      'sanmugaa-dress-front.png',
+      'sanmugaa-dress-side.png',
+      'sanmugaa-dress-back.png'
     ]
   },
   {
@@ -96,9 +96,9 @@ const PRODUCTS = [
     featured: true,
     available: true,
     imgs: [
-      'images/white-dress-front.png',
-      'images/white-dress-side.png',
-      'images/white-dress-back.png'
+      'white-dress-front.png',
+      'white-dress-side.png',
+      'white-dress-back.png'
     ]
   },
   {
@@ -120,9 +120,9 @@ const PRODUCTS = [
     featured: true,
     available: true,
     imgs: [
-      'images/kidds-dress-front.png',
-      'images/kidds-dress-side.png',
-      'images/kidds-dress-back.png'
+      'kidds-dress-front.png',
+      'kidds-dress-side.png',
+      'kidds-dress-back.png'
     ]
   },
   {
