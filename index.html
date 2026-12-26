@@ -73,8 +73,23 @@
 
   <dialog id="sizeModal" class="modal size-modal" aria-label="Size guide"></dialog>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="data.js" defer></script>
-  <script src="app.js" defer></script>
+  <script>
+    /* If the site fails to start, show why instead of a blank page */
+    (function () {
+      var errs = [];
+      addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'SCRIPT') errs.push('Could not load ' + t.src);
+        else if (e.message) errs.push(e.message + ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')');
+      }, true);
+      setTimeout(function () {
+        var app = document.getElementById('app');
+        if (app && !app.innerHTML.trim()) app.textContent = 'Site did not load. ' + (errs.join(' | ') || 'Still loading, please refresh.');
+      }, 8000);
+    })();
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" async></script>
+  <script src="data.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>
