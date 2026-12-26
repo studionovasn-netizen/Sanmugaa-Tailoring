@@ -10,15 +10,14 @@ const SHOP = {
   cityTa: 'யாழ்ப்பாணம், இலங்கை',
   // WhatsApp number with country code, digits only (e.g. '94771234567').
   // While empty, WhatsApp opens asking the visitor to pick your contact.
-  whatsapp: '',
-  phone: '',
-  email: '',
-  hoursEn: '',
-  hoursTa: '',
+    whatsapp: '94767123071',
+  phone: '+94 76 712 3071',
+  hoursEn: '9:00 AM – 6:00 PM',
+  hoursTa: 'காலை 9:00 – மாலை 6:00',
   addressEn: 'Jaffna, Sri Lanka',
   addressTa: 'யாழ்ப்பாணம், இலங்கை',
   // Google Maps "Embed a map" iframe src URL (optional)
-  mapEmbed: '',
+  mapEmbed: 'https://www.google.com/maps?q=37.3898,-122.0814&output=embed',
   // Optional social links (leave empty to hide)
   instagram: '',
   facebook: ''
@@ -163,11 +162,13 @@ const PRODUCTS = [
     tagTa: 'மணப்பெண்',
     featured: false,
     available: true,
-    imgs: []
+    imgs: [kurti-front.webp'
+          kurti-side.webp'
+          kurti-back.webp]
   },
   {
-    id: 'custom-design',
-    cat: 'custom',
+    id: 'Kurti set',
+    cat: 'Kauti',
     nameEn: 'Your Own Custom Design',
     nameTa: 'உங்கள் சொந்த வடிவமைப்பு',
     textEn: 'Have an inspiration photo or sketch? Share it on WhatsApp and we will craft it precisely to your measurements.',
