@@ -162,29 +162,27 @@ const PRODUCTS = [
     tagTa: 'மணப்பெண்',
     featured: false,
     available: true,
-    imgs: [kurti-front.webp'
-          kurti-side.webp'
-          kurti-back.webp]
+    imgs: []
   },
   {
-    id: 'Kurti set',
-    cat: 'Kauti',
-    nameEn: 'Your Own Custom Design',
-    nameTa: 'உங்கள் சொந்த வடிவமைப்பு',
-    textEn: 'Have an inspiration photo or sketch? Share it on WhatsApp and we will craft it precisely to your measurements.',
-    textTa: 'உங்களிடம் ஒரு மாதிரிப் படம் உள்ளதா? வாட்ஸ்அப்பில் பகிருங்கள்; உங்கள் அளவுக்கு ஏற்றவாறு நேர்த்தியாகத் தைத்துத் தருவோம்.',
+    id: 'kurti-set',
+    cat: 'trad',
+    nameEn: 'Kurti Set with Palazzo',
+    nameTa: 'குர்தி & பலாசோ செட்',
+    textEn: 'Cream kurti with patterned neckline, cuffs and hem, paired with wide-leg palazzo pants.',
+    textTa: 'வேலைப்பாடுள்ள கழுத்து, கை மற்றும் கரையுடன் கூடிய கிரீம் குர்தி, அகலமான பலாசோ பேண்ட்.',
     price: 4000,
-    colourHex: '#4a1248',
-    colours: ['As shown', 'Plum', 'Maroon', 'Emerald Green', 'Black'],
+    colourHex: '#7a1c30',
+    colours: ['As shown', 'Emerald Green', 'Navy', 'Plum'],
     fabricEn: 'Your fabric or boutique selection',
     fabricTa: 'உங்கள் துணி அல்லது கடைத் தேர்வு',
     stitchEn: 'Quoted after design review (sample)',
     stitchTa: 'வடிவமைப்பைப் பார்த்தபின் விலை (மாதிரி)',
-    tagEn: 'Bespoke',
-    tagTa: 'தனிப்பயன்',
+    tagEn: 'New Arrival',
+    tagTa: 'புதிய வரவு',
     featured: false,
     available: true,
-    imgs: []
+    imgs: ['kurti-front.webp', 'kurti-side.webp', 'kurti-back.webp']
   }
 ];
 

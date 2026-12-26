@@ -33,6 +33,19 @@
     if (!Array.isArray(wish)) wish = [];
   } catch { /* ignore storage errors */ }
 
+  // ---- Colour photos: <name>-<view>-<colour>.webp ----
+  const TINTS = {
+    'sanmugaa-dress': ['maroon', 'plum', 'black'],
+    'white-dress': ['rose', 'black', 'plum'],
+    'kidds-dress': ['rose', 'navy'],
+    'kurti': ['emerald-green', 'navy', 'plum']
+  };
+  const tint = (src, colour) => {
+    const m = src.match(/^(.*)-(front|side|back)\.webp$/);
+    const slug = String(colour).toLowerCase().replace(/ /g, '-');
+    return m && TINTS[m[1]]?.includes(slug) ? `${m[1]}-${m[2]}-${slug}.webp` : src;
+  };
+
   // ---- Helpers ----
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -487,7 +500,7 @@
             <div class="stage-wrap">
               <div id="stage" ${has ? `data-pdp-zoom="1"` : ''}>
                 ${has
-                  ? `<img id="view" src="${p.imgs[pdpView] || p.imgs[0]}" alt="${esc(p.name)}, ${esc(t(...VIEWS[pdpView] || VIEWS[0]))}">
+                  ? `<img id="view" src="${tint(p.imgs[pdpView] || p.imgs[0], pdpColour)}" alt="${esc(p.name)}, ${esc(t(...VIEWS[pdpView] || VIEWS[0]))}">
                      <span class="stage-hint">${t('Swipe or tap to zoom', 'புரட்டவும் / பெரிதாக்கவும்')}</span>`
                   : `<div class="ph-soon">${hangerSvg(p.cat, p.colourHex)}<small>${t('Custom made — studio photos coming soon', 'தனிப்பயன் தையல் — படங்கள் விரைவில்')}</small></div>`}
               </div>
@@ -495,7 +508,7 @@
                 <div class="thumb-row">
                   ${p.imgs.map((src, n) => `
                     <button class="thumb-btn" type="button" data-v="${n}" aria-pressed="${n === pdpView}">
-                      <img src="${src}" alt="${esc(t(...VIEWS[n]))}">
+                      <img src="${tint(src, pdpColour)}" alt="${esc(t(...VIEWS[n]))}">
                       <span>${esc(t(...VIEWS[n]))}</span>
                     </button>`).join('')}
                 </div>` : ''}
@@ -760,7 +773,7 @@
                 if (!p) return '';
                 return `<div class="bag-item">
                   <a class="bag-thumb" href="#product-${p.i}">
-                    ${p.imgs[0] ? `<img src="${p.imgs[0]}" alt="${esc(p.name)}">` : hangerSvg(p.cat, p.colourHex)}
+                    ${p.imgs[0] ? `<img src="${tint(p.imgs[0], b.colour)}" alt="${esc(p.name)}">` : hangerSvg(p.cat, p.colourHex)}
                   </a>
                   <div class="bag-info">
                     <h3><a href="#product-${p.i}" style="text-decoration:none">${esc(p.name)}</a></h3>
@@ -996,7 +1009,7 @@
     pdpView = (n + p.imgs.length) % p.imgs.length;
     $$('[data-v]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.v) === pdpView));
     const apply = () => {
-      img.src = p.imgs[pdpView];
+      img.src = tint(p.imgs[pdpView], pdpColour);
       img.alt = `${p.name}, ${t(...VIEWS[pdpView] || VIEWS[0])}`;
     };
     if (!G()) return apply();
@@ -1104,7 +1117,7 @@
     const stageZoom = e.target.closest('#stage[data-pdp-zoom]');
     if (stageZoom && !moved) {
       const p = P[Number($('#add').dataset.i)];
-      openLightbox(p.imgs.map((src, n) => ({ src, title: p.name, sub: t(...VIEWS[n] || VIEWS[0]) })), pdpView);
+      openLightbox(p.imgs.map((src, n) => ({ src: tint(src, pdpColour), title: p.name, sub: t(...VIEWS[n] || VIEWS[0]) })), pdpView);
       return;
     }
 
@@ -1146,6 +1159,11 @@
     else if (d.col) {
       pdpColour = d.col;
       $('#colourOut').textContent = pdpColour;
+      const prod = P[Number($('#add').dataset.i)];
+      if (prod.imgs.length) {
+        $('#view').src = tint(prod.imgs[pdpView], pdpColour);
+        $$('[data-v] img').forEach((el, n) => { el.src = tint(prod.imgs[n], pdpColour); });
+      }
       $$('[data-col]').forEach(el => el.setAttribute('aria-pressed', el.dataset.col === pdpColour));
     }
     else if (d.sz) {
