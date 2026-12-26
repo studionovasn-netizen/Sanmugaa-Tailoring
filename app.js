@@ -500,9 +500,15 @@
             <div class="stage-wrap">
               <div id="stage" ${has ? `data-pdp-zoom="1"` : ''}>
                 ${has
-                  ? `<img id="view" src="${tint(p.imgs[pdpView] || p.imgs[0], pdpColour)}" alt="${esc(p.name)}, ${esc(t(...VIEWS[pdpView] || VIEWS[0]))}">
-                     <span class="stage-hint">${t('Swipe or tap to zoom', 'புரட்டவும் / பெரிதாக்கவும்')}</span>`
+                  ? `<img id="view" draggable="false" src="${tint(p.imgs[pdpView] || p.imgs[0], pdpColour)}" alt="${esc(p.name)}, ${esc(t(...VIEWS[pdpView] || VIEWS[0]))}">
+                     <span class="stage-hint">${t('Drag to turn · tap to zoom', 'இழுத்துத் திருப்புங்கள் · தொட்டுப் பெரிதாக்கவும்')}</span>`
                   : `<div class="ph-soon">${hangerSvg(p.cat, p.colourHex)}<small>${t('Custom made — studio photos coming soon', 'தனிப்பயன் தையல் — படங்கள் விரைவில்')}</small></div>`}
+              </div>
+              <div class="colour-pick">
+                <div class="field-label"><span>${t('Colour', 'நிறம்')}: <em id="colourOut">${esc(pdpColour)}</em></span></div>
+                <div class="colour-dots">
+                  ${p.colours.map(c => `<button class="colour-dot" type="button" data-col="${esc(c)}" aria-pressed="${c === pdpColour}" aria-label="${esc(c)}" title="${esc(c)}"><i style="background:${COLOUR_HEX[c] || p.colourHex}"></i></button>`).join('')}
+                </div>
               </div>
               ${has ? `
                 <div class="thumb-row">
@@ -533,18 +539,6 @@
                 <div><b>${t('Stitching', 'தையல்')}</b>${esc(p.stitch)}</div>
                 <div><b>${t('Availability', 'நிலை')}</b>${p.available ? t('Available to order', 'ஆர்டர் செய்யலாம்') : t('Currently unavailable', 'கிடைக்காது')}</div>
                 <div><b>${t('Location', 'இடம்')}</b>${esc(t(SHOP.cityEn, SHOP.cityTa))}</div>
-              </div>
-
-              <div class="field-group">
-                <div class="field-label">
-                  <span>${t('Colour', 'நிறம்')}: <em id="colourOut" style="font-style:normal;color:var(--orchid)">${esc(pdpColour)}</em></span>
-                </div>
-                <div class="swatch-row">
-                  ${p.colours.map(c => `
-                    <button class="swatch-btn" type="button" data-col="${esc(c)}" aria-pressed="${c === pdpColour}">
-                      <i style="background:${COLOUR_HEX[c] || '#8b7e91'}"></i>${esc(c)}
-                    </button>`).join('')}
-                </div>
               </div>
 
               <div class="field-group">
@@ -585,7 +579,7 @@
               </label>
 
               <div class="btn-row" style="margin-top:16px">
-                <button class="btn wa-btn" style="flex:1" type="button" id="bookBtn">${t('Book via WhatsApp', 'வாட்ஸ்அப்பில் முன்பதிவு')}</button>
+                <button class="btn wa-btn" style="flex:1" type="button" id="bookBtn">${t('Book This Dress on WhatsApp', 'இந்த ஆடையை வாட்ஸ்அப்பில் முன்பதிவு')}</button>
                 <button class="btn alt" style="flex:1" type="submit">${t('Add to bag', 'பையில் சேர்')}</button>
               </div>
               ${sampleNote()}
@@ -929,6 +923,10 @@
   };
 
   const initPageInteractions = page => {
+    if (page === 'product') {
+      const form = $('#add');
+      if (form) preload(P[Number(form.dataset.i)], pdpColour);
+    }
     if (page === 'home') {
       const r = $('#rail');
       if (r) {
@@ -999,30 +997,76 @@
     }
   };
 
-  // ---- Product Detail View Flipper ----
-  const showView = n => {
+  // ---- Product preview: hanger turn + fabric colour fade ----
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const load = src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); };
+  const preload = (p, colour) => p.imgs.forEach(src => load(tint(src, colour)));
+  const turn = deg => `rotateY(${deg}deg) scale(${1 - Math.abs(deg) / 900})`;
+  let turnId = 0;
+  let fadeId = 0;
+
+  const showView = async (n, dir) => {
     const form = $('#add');
     const img = $('#view');
     if (!form || !img) return;
     const p = P[Number(form.dataset.i)];
     if (!p || !p.imgs.length) return;
-    pdpView = (n + p.imgs.length) % p.imgs.length;
+    const next = (n + p.imgs.length) % p.imgs.length;
+    const from = img.style.transform || turn(0);
+    const id = ++turnId;
+    img.style.transform = '';
+    if (next === pdpView) {
+      if (!still()) img.animate([{ transform: from }, { transform: turn(0) }], { duration: 250, easing: 'ease-out' });
+      return;
+    }
+    const side = dir || (next > pdpView ? 1 : -1);
+    pdpView = next;
     $$('[data-v]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.v) === pdpView));
-    const apply = () => {
-      img.src = tint(p.imgs[pdpView], pdpColour);
-      img.alt = `${p.name}, ${t(...VIEWS[pdpView] || VIEWS[0])}`;
-    };
-    if (!G()) return apply();
-    gsap.killTweensOf(img);
-    gsap.to(img, {
-      rotationY: 32,
-      opacity: 0,
-      duration: 0.16,
-      onComplete: () => {
-        apply();
-        gsap.fromTo(img, { rotationY: -32, opacity: 0 }, { rotationY: 0, opacity: 1, duration: 0.28, ease: 'power2.out' });
-      }
-    });
+    $$('.colour-fade').forEach(el => el.remove());
+    const ready = load(tint(p.imgs[next], pdpColour));
+    let out;
+    if (!still()) {
+      out = img.animate([{ transform: from }, { transform: turn(-90 * side) }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+      await out.finished.catch(() => {});
+    }
+    await ready;
+    if (id !== turnId || !img.isConnected) { out?.cancel(); return; }
+    img.src = tint(p.imgs[next], pdpColour);
+    img.alt = `${p.name}, ${t(...VIEWS[next])}`;
+    img.getAnimations().forEach(a => a.cancel());
+    if (!still()) img.animate([{ transform: turn(90 * side) }, { transform: turn(0) }], { duration: 340, easing: 'cubic-bezier(0.2, 0.8, 0.25, 1)' });
+  };
+
+  const changeColour = async () => {
+    const p = P[Number($('#add').dataset.i)];
+    const img = $('#view');
+    if (!img) {
+      const art = $('#stage svg');
+      if (art) art.outerHTML = hangerSvg(p.cat, COLOUR_HEX[pdpColour] || p.colourHex);
+      return;
+    }
+    const id = ++fadeId;
+    preload(p, pdpColour);
+    $$('[data-v] img').forEach((el, n) => { el.src = tint(p.imgs[n], pdpColour); });
+    const src = tint(p.imgs[pdpView], pdpColour);
+    await load(src);
+    if (id !== fadeId || !img.isConnected) return;
+    const view = pdpView;
+    $$('.colour-fade').forEach(el => el.remove());
+    if (still()) { img.src = src; return; }
+    const top = img.cloneNode();
+    top.removeAttribute('id');
+    top.className = 'colour-fade';
+    top.src = src;
+    Object.assign(top.style, { left: `${img.offsetLeft}px`, top: `${img.offsetTop}px`, width: `${img.offsetWidth}px`, height: `${img.offsetHeight}px` });
+    const cs = getComputedStyle(img);
+    Object.assign(top.style, { objectFit: cs.objectFit, mixBlendMode: cs.mixBlendMode });
+    img.after(top);
+    await top.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+    if (id !== fadeId || view !== pdpView) return top.remove();
+    img.src = src;
+    await img.decode().catch(() => {});
+    top.remove();
   };
 
   // ---- Lightbox ----
@@ -1159,12 +1203,8 @@
     else if (d.col) {
       pdpColour = d.col;
       $('#colourOut').textContent = pdpColour;
-      const prod = P[Number($('#add').dataset.i)];
-      if (prod.imgs.length) {
-        $('#view').src = tint(prod.imgs[pdpView], pdpColour);
-        $$('[data-v] img').forEach((el, n) => { el.src = tint(prod.imgs[n], pdpColour); });
-      }
       $$('[data-col]').forEach(el => el.setAttribute('aria-pressed', el.dataset.col === pdpColour));
+      changeColour();
     }
     else if (d.sz) {
       pdpSize = d.sz;
@@ -1206,7 +1246,7 @@
       const f = $('#add');
       const p = P[Number(f.dataset.i)];
       const note = buildProductNote(f);
-      const msg = `${t('Hello', 'வணக்கம்')} SANMUGAA TAILORING!\n\n${t('I would like to enquire about this design:', 'இந்த வடிவமைப்புப் பற்றி அறிய விரும்புகிறேன்:')}\n\n${t('Product', 'ஆடை')}: ${p.name}\n${t('Sample Price', 'மாதிரி விலை')}: ${rs(p.price)}\n${t('Colour', 'நிறம்')}: ${pdpColour}\n${t('Size', 'அளவு')}: ${pdpSize}\n${t('Quantity', 'எண்ணிக்கை')}: ${pdpQty}${note ? `\n${note}` : ''}\n\n${t('Please share availability and exact pricing.', 'விலை மற்றும் தையல் நாளைத் தெரிவிக்குங்கள்.')}`;
+      const msg = `${t('Hello', 'வணக்கம்')} SANMUGAA TAILORING!\n\n${t('I would like to enquire about this design:', 'இந்த வடிவமைப்புப் பற்றி அறிய விரும்புகிறேன்:')}\n\n${t('Product', 'ஆடை')}: ${p.name}\n${t('Sample Price', 'மாதிரி விலை')}: ${rs(p.price)}\n${t('Colour', 'நிறம்')}: ${pdpColour}\n${p.imgs.length ? `${t('View', 'தோற்றம்')}: ${t(...VIEWS[pdpView])}\n` : ''}${t('Size', 'அளவு')}: ${pdpSize}\n${t('Quantity', 'எண்ணிக்கை')}: ${pdpQty}${note ? `\n${note}` : ''}\n\n${t('Please share availability and exact pricing.', 'விலை மற்றும் தையல் நாளைத் தெரிவிக்குங்கள்.')}`;
       open(waUrl(msg), '_blank', 'noopener');
     }
     else if (d.q) {
@@ -1285,15 +1325,27 @@
       down.el.style.scrollSnapType = 'none';
       down.el.scrollLeft = down.s - dx;
     }
+    if (down.el.id === 'stage' && moved && !still()) {
+      const img = $('#view');
+      if (img) img.style.transform = turn(Math.max(-55, Math.min(55, dx * 0.35)));
+    }
   });
 
   addEventListener('pointerup', e => {
     if (!down) return;
     const dx = e.clientX - down.x;
-    if (down.el.id === 'stage' && Math.abs(dx) > 40) showView(pdpView + (dx < 0 ? 1 : -1));
+    if (down.el.id === 'stage') {
+      const step = Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 0;
+      showView(pdpView + step, step);
+    }
     else if (down.el.id === 'rail') down.el.style.scrollSnapType = '';
     down = null;
     setTimeout(() => { moved = false; }, 20);
+  });
+
+  addEventListener('pointercancel', () => {
+    if (down?.el.id === 'stage') showView(pdpView);
+    down = null;
   });
 
   // ---- Keyboard navigation ----
