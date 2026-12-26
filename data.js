@@ -17,7 +17,7 @@ const SHOP = {
   addressEn: 'Jaffna, Sri Lanka',
   addressTa: 'யாழ்ப்பாணம், இலங்கை',
   // Google Maps "Embed a map" iframe src URL (optional)
-  mapEmbed: 'https://www.google.com/maps?q=37.3898,-122.0814&output=embed',
+  mapEmbed: 'https://www.google.com/maps?q=9.685644,80.040837&output=embed',
   // Optional social links (leave empty to hide)
   instagram: '',
   facebook: ''
